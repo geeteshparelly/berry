@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop — Berry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    :root {
+      --color-bg: #fefcf9;
+      --color-surface: #f8f4f0;
+      --color-border: #e8e2dc;
+      --color-text: #1a1715;
+      --color-text-muted: #6b6460;
+      --color-accent: #ff6b5c;
+      --color-accent-soft: #fff0ee;
+      --color-razz: #ffe8e5;
+      --color-razz-accent: #ff6b5c;
+      --color-capy: #fff4e6;
+      --color-capy-accent: #f4a261;
+      --color-melly: #f0eeff;
+      --color-melly-accent: #9d8df1;
+      --font-display: 'Outfit', sans-serif;
+      --font-body: 'Nunito', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+    
+    body {
+      font-family: var(--font-body);
+      background: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.7;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 clamp(1.5rem, 5vw, 3rem);
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      padding: 1rem 0;
+      background: rgba(254, 252, 249, 0.9);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--color-accent);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+    }
+
+    .nav-links a {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--color-text);
+      transition: color 0.3s ease;
+    }
+
+    .nav-links a:hover, .nav-links a.active { color: var(--color-accent); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.9rem 1.8rem;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 700;
+      border-radius: 100px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.4s ease;
+    }
+
+    .btn-primary {
+      background: var(--color-accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(255, 107, 92, 0.3);
+    }
+
+    .btn-razz { background: var(--color-razz-accent); }
+    .btn-capy { background: var(--color-capy-accent); }
+    .btn-melly { background: var(--color-melly-accent); }
+
+    /* PAGE HERO */
+    .page-hero {
+      padding: 10rem 0 5rem;
+      text-align: center;
+    }
+
+    .page-hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 800;
+      margin-bottom: 1rem;
+    }
+
+    .page-hero p {
+      font-size: 1.2rem;
+      color: var(--color-text-muted);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* PRODUCT CARDS */
+    .products {
+      padding: 3rem 0 6rem;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+
+    .product-card {
+      background: var(--color-bg);
+      border-radius: 24px;
+      border: 2px solid var(--color-border);
+      overflow: hidden;
+      transition: all 0.4s ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.1);
+    }
+
+    .product-card.razz { border-color: var(--color-razz-accent); }
+    .product-card.capy { border-color: var(--color-capy-accent); }
+    .product-card.melly { border-color: var(--color-melly-accent); }
+
+    .product-image {
+      height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8rem;
+      position: relative;
+    }
+
+    .product-card.razz .product-image { background: var(--color-razz); }
+    .product-card.capy .product-image { background: var(--color-capy); }
+    .product-card.melly .product-image { background: var(--color-melly); }
+
+    .product-badge {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      padding: 0.5rem 1rem;
+      background: white;
+      border-radius: 100px;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .product-content {
+      padding: 2rem;
+    }
+
+    .product-name {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 0.25rem;
+    }
+
+    .product-card.razz .product-name { color: var(--color-razz-accent); }
+    .product-card.capy .product-name { color: var(--color-capy-accent); }
+    .product-card.melly .product-name { color: var(--color-melly-accent); }
+
+    .product-type {
+      font-size: 0.95rem;
+      color: var(--color-text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .product-desc {
+      font-size: 1rem;
+      margin-bottom: 1.5rem;
+      line-height: 1.7;
+    }
+
+    .product-voice {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem;
+      background: var(--color-surface);
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .product-voice:hover {
+      background: var(--color-border);
+    }
+
+    .voice-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--color-accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1rem;
+    }
+
+    .product-card.razz .voice-icon { background: var(--color-razz-accent); }
+    .product-card.capy .voice-icon { background: var(--color-capy-accent); }
+    .product-card.melly .voice-icon { background: var(--color-melly-accent); }
+
+    .voice-label {
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .product-pricing {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .price-main {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 800;
+    }
+
+    .price-sub {
+      font-size: 1rem;
+      color: var(--color-text-muted);
+    }
+
+    .product-cta {
+      width: 100%;
+      justify-content: center;
+    }
+
+    /* COMPARISON TABLE */
+    .comparison {
+      padding: 4rem 0 6rem;
+      background: var(--color-surface);
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .section-tag {
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--color-accent);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+    }
+
+    .comparison-table {
+      background: var(--color-bg);
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--color-border);
+    }
+
+    .table-header {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      background: var(--color-text);
+      color: white;
+    }
+
+    .table-header > div {
+      padding: 1.5rem;
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .table-header > div:first-child {
+      text-align: left;
+    }
+
+    .table-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .table-row:last-child {
+      border-bottom: none;
+    }
+
+    .table-row > div {
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+    }
+
+    .table-row > div:first-child {
+      justify-content: flex-start;
+      font-weight: 600;
+    }
+
+    .table-check {
+      color: #22c55e;
+      font-size: 1.2rem;
+    }
+
+    .table-row.pricing > div {
+      font-family: var(--font-display);
+      font-weight: 700;
+    }
+
+    /* INCLUDES */
+    .includes {
+      padding: 6rem 0;
+    }
+
+    .includes-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+    }
+
+    .include-card {
+      text-align: center;
+      padding: 2rem;
+      background: var(--color-surface);
+      border-radius: 16px;
+    }
+
+    .include-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .include-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .include-card p {
+      font-size: 0.9rem;
+      color: var(--color-text-muted);
+    }
+
+    /* SHIPPING */
+    .shipping {
+      padding: 4rem 0 6rem;
+      background: var(--color-surface);
+    }
+
+    .shipping-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .shipping-card {
+      background: var(--color-bg);
+      border-radius: 16px;
+      padding: 2rem;
+    }
+
+    .shipping-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .shipping-card p {
+      font-size: 1rem;
+      color: var(--color-text-muted);
+      line-height: 1.7;
+    }
+
+    /* FOOTER */
+    footer {
+      padding: 3rem 0;
+      background: var(--color-text);
+      color: var(--color-bg);
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: white;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .footer-links a {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 0.9rem;
+      transition: color 0.3s ease;
+    }
+
+    .footer-links a:hover { color: white; }
+
+    /* MOBILE */
+    @media (max-width: 900px) {
+      .products-grid { grid-template-columns: 1fr; }
+      .table-header, .table-row { grid-template-columns: 1.2fr 1fr 1fr 1fr; font-size: 0.85rem; }
+      .table-header > div, .table-row > div { padding: 1rem 0.75rem; }
+      .includes-grid { grid-template-columns: repeat(2, 1fr); }
+      .shipping-grid { grid-template-columns: 1fr; }
+      .nav-links a:not(.btn) { display: none; }
+      .footer-inner { flex-direction: column; gap: 1.5rem; text-align: center; }
+    }
+
+    @media (max-width: 600px) {
+      .comparison-table { overflow-x: auto; }
+      .table-header, .table-row { min-width: 600px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="container nav-inner">
+      <a href="index.html" class="logo">berry</a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="shop.html" class="active">Shop</a>
+        <a href="faq.html">FAQ</a>
+        <a href="shop.html" class="btn btn-primary">Pre-order</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>Meet the Berries</h1>
+      <p>Three personalities. Find the one that fits your vibe.</p>
+    </div>
+  </section>
+
+  <section class="products">
+    <div class="container">
+      <div class="products-grid">
+        
+        <div class="product-card razz">
+          <div class="product-image">
+            🦦
+            <span class="product-badge">Most Popular</span>
+          </div>
+          <div class="product-content">
+            <h2 class="product-name">Razz</h2>
+            <p class="product-type">Sea Otter</p>
+            <p class="product-desc">Nurturing and warm with an excited voice. Razz is your biggest cheerleader — always sees the bright side and lifts you up when you're down. Perfect for when you need encouragement.</p>
+            <div class="product-voice">
+              <div class="voice-icon">▶</div>
+              <span class="voice-label">Hear Razz's voice</span>
+            </div>
+            <div class="product-pricing">
+              <span class="price-main">$150</span>
+              <span class="price-sub">+ $15/month</span>
+            </div>
+            <button class="btn btn-razz product-cta">Pre-order Razz</button>
+          </div>
+        </div>
+
+        <div class="product-card capy">
+          <div class="product-image">
+            🦫
+            <span class="product-badge">Weighted</span>
+          </div>
+          <div class="product-content">
+            <h2 class="product-name">Capy</h2>
+            <p class="product-type">Capybara (weighted)</p>
+            <p class="product-desc">Sassy and real with a funny voice. Capy calls you out (lovingly), keeps it honest, and makes you laugh when you need it most. Weighted for extra comfort during tough moments.</p>
+            <div class="product-voice">
+              <div class="voice-icon">▶</div>
+              <span class="voice-label">Hear Capy's voice</span>
+            </div>
+            <div class="product-pricing">
+              <span class="price-main">$175</span>
+              <span class="price-sub">+ $20/month</span>
+            </div>
+            <button class="btn btn-capy product-cta">Pre-order Capy</button>
+          </div>
+        </div>
+
+        <div class="product-card melly">
+          <div class="product-image">
+            🐱
+            <span class="product-badge">Real Voice</span>
+          </div>
+          <div class="product-content">
+            <h2 class="product-name">Melly</h2>
+            <p class="product-type">Cat, Sloane's Version</p>
+            <p class="product-desc">Energetic and confidence-focused. Melly uses Sloane Alex's real voice and specializes in building self-confidence, owning your power, and becoming the main character.</p>
+            <div class="product-voice">
+              <div class="voice-icon">▶</div>
+              <span class="voice-label">Hear Melly's voice</span>
+            </div>
+            <div class="product-pricing">
+              <span class="price-main">$200</span>
+              <span class="price-sub">+ $25/month</span>
+            </div>
+            <button class="btn btn-melly product-cta">Pre-order Melly</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="comparison">
+    <div class="container">
+      <div class="section-header">
+        <p class="section-tag">📊 Compare</p>
+        <h2 class="section-title">Side by side</h2>
+      </div>
+      <div class="comparison-table">
+        <div class="table-header">
+          <div>Feature</div>
+          <div>Razz</div>
+          <div>Capy</div>
+          <div>Melly</div>
+        </div>
+        <div class="table-row">
+          <div>Real-time emotion detection</div>
+          <div><span class="table-check">✓</span></div>
+          <div><span class="table-check">✓</span></div>
+          <div><span class="table-check">✓</span></div>
+        </div>
+        <div class="table-row">
+          <div>Conversation memory</div>
+          <div><span class="table-check">✓</span></div>
+          <div><span class="table-check">✓</span></div>
+          <div><span class="table-check">✓</span></div>
+        </div>
+        <div class="table-row">
+          <div>Action items + follow-up</div>
+          <div><span class="table-check">✓</span></div>
+          <div><span class="table-check">✓</span></div>
+          <div><span class="table-check">✓</span></div>
+        </div>
+        <div class="table-row">
+          <div>Companion app</div>
+          <div><span class="table-check">✓</span></div>
+          <div><span class="table-check">✓</span></div>
+          <div><span class="table-check">✓</span></div>
+        </div>
+        <div class="table-row">
+          <div>Personality</div>
+          <div>Nurturing</div>
+          <div>Sassy</div>
+          <div>Energetic</div>
+        </div>
+        <div class="table-row">
+          <div>Voice style</div>
+          <div>Warm & excited</div>
+          <div>Funny & real</div>
+          <div>Sloane Alex</div>
+        </div>
+        <div class="table-row">
+          <div>Specialty</div>
+          <div>Encouragement</div>
+          <div>Accountability</div>
+          <div>Self-confidence</div>
+        </div>
+        <div class="table-row">
+          <div>Weighted plushie</div>
+          <div>—</div>
+          <div><span class="table-check">✓</span></div>
+          <div>—</div>
+        </div>
+        <div class="table-row pricing">
+          <div>One-time price</div>
+          <div>$150</div>
+          <div>$175</div>
+          <div>$200</div>
+        </div>
+        <div class="table-row pricing">
+          <div>Monthly subscription</div>
+          <div>$15/mo</div>
+          <div>$20/mo</div>
+          <div>$25/mo</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="includes">
+    <div class="container">
+      <div class="section-header">
+        <p class="section-tag">📦 What's included</p>
+        <h2 class="section-title">Everything you need</h2>
+      </div>
+      <div class="includes-grid">
+        <div class="include-card">
+          <div class="include-icon">🧸</div>
+          <h3>Berry Plushie</h3>
+          <p>Your chosen Berry with built-in speaker and mic</p>
+        </div>
+        <div class="include-card">
+          <div class="include-icon">🔌</div>
+          <h3>USB-C Charger</h3>
+          <p>Magnetic charging cable for easy top-ups</p>
+        </div>
+        <div class="include-card">
+          <div class="include-icon">📱</div>
+          <h3>Companion App</h3>
+          <p>iOS & Android app for action items and progress</p>
+        </div>
+        <div class="include-card">
+          <div class="include-icon">📖</div>
+          <h3>Quick Start Guide</h3>
+          <p>Get set up and talking in under 5 minutes</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="shipping">
+    <div class="container">
+      <div class="section-header">
+        <p class="section-tag">🚚 Shipping & Returns</p>
+        <h2 class="section-title">The details</h2>
+      </div>
+      <div class="shipping-grid">
+        <div class="shipping-card">
+          <h3>📦 Shipping</h3>
+          <p>Pre-orders ship Spring 2026. We'll email you tracking as soon as your Berry is on the way. Free shipping in the US. International available at checkout.</p>
+        </div>
+        <div class="shipping-card">
+          <h3>↩️ Returns</h3>
+          <p>30-day return policy. If Berry isn't for you, send it back within 30 days for a full refund. We'll even cover return shipping.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container footer-inner">
+      <span class="footer-logo">berry</span>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="shop.html">Shop</a>
+        <a href="faq.html">FAQ</a>
+        <a href="#">Privacy</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

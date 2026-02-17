@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Berry — AI Plushies That Actually Listen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    :root {
+      --color-bg: #fefcf9;
+      --color-surface: #f8f4f0;
+      --color-border: #e8e2dc;
+      --color-text: #1a1715;
+      --color-text-muted: #6b6460;
+      --color-accent: #ff6b5c;
+      --color-accent-soft: #fff0ee;
+      --color-razz: #ffe8e5;
+      --color-razz-accent: #ff6b5c;
+      --color-capy: #fff4e6;
+      --color-capy-accent: #f4a261;
+      --color-melly: #f0eeff;
+      --color-melly-accent: #9d8df1;
+      --font-display: 'Outfit', sans-serif;
+      --font-body: 'Nunito', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+    
+    body {
+      font-family: var(--font-body);
+      background: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* Grain overlay */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Warm gradient mesh */
+    .gradient-mesh {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: var(--color-bg);
+      background-image:
+        radial-gradient(ellipse 60% 40% at 10% 20%, rgba(255, 107, 92, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse 50% 50% at 90% 10%, rgba(244, 162, 97, 0.06) 0%, transparent 50%),
+        radial-gradient(ellipse 40% 30% at 70% 90%, rgba(157, 141, 241, 0.06) 0%, transparent 50%);
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 clamp(1.5rem, 5vw, 3rem);
+    }
+
+    /* Floating organic blobs */
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .blob-1 {
+      width: 400px;
+      height: 400px;
+      background: var(--color-accent);
+      opacity: 0.08;
+      top: 10%;
+      right: -10%;
+      animation: float 12s ease-in-out infinite;
+    }
+
+    .blob-2 {
+      width: 300px;
+      height: 300px;
+      background: var(--color-melly-accent);
+      opacity: 0.08;
+      bottom: 20%;
+      left: -5%;
+      animation: float 15s ease-in-out infinite reverse;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(20px, -30px) scale(1.05); }
+    }
+
+    /* Decorative squiggles */
+    .squiggle {
+      position: absolute;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      padding: 1rem 0;
+      background: rgba(254, 252, 249, 0.9);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--color-accent);
+      letter-spacing: -0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+    }
+
+    .nav-links a {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--color-text);
+      transition: color 0.3s ease;
+    }
+
+    .nav-links a:hover { color: var(--color-accent); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.9rem 1.8rem;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 700;
+      border-radius: 100px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .btn-primary {
+      background: var(--color-accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(255, 107, 92, 0.3);
+    }
+
+    .btn-secondary {
+      background: var(--color-surface);
+      color: var(--color-text);
+      border: 2px solid var(--color-border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--color-accent);
+      background: var(--color-accent-soft);
+    }
+
+    .btn-large {
+      padding: 1.1rem 2.5rem;
+      font-size: 1.1rem;
+    }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding-top: 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: var(--color-accent-soft);
+      border-radius: 100px;
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--color-accent);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 5.5vw, 4.5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-title span {
+      color: var(--color-accent);
+    }
+
+    .hero-subtitle {
+      font-size: 1.2rem;
+      color: var(--color-text-muted);
+      margin-bottom: 2.5rem;
+      max-width: 480px;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-visual {
+      position: relative;
+    }
+
+    .video-placeholder {
+      aspect-ratio: 4/3;
+      background: var(--color-surface);
+      border-radius: 24px;
+      border: 2px solid var(--color-border);
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 40px 80px rgba(0, 0, 0, 0.08);
+    }
+
+    .video-shimmer {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, var(--color-surface) 0%, var(--color-border) 40%, var(--color-surface) 60%, var(--color-border) 100%);
+      background-size: 300% 100%;
+      animation: shimmer 3s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .video-play {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 80px;
+      height: 80px;
+      background: var(--color-accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.4s ease;
+      box-shadow: 0 10px 40px rgba(255, 107, 92, 0.3);
+    }
+
+    .video-play:hover {
+      transform: translate(-50%, -50%) scale(1.1);
+    }
+
+    .video-play::after {
+      content: "";
+      width: 0;
+      height: 0;
+      border-left: 20px solid white;
+      border-top: 12px solid transparent;
+      border-bottom: 12px solid transparent;
+      margin-left: 4px;
+    }
+
+    .video-label {
+      position: absolute;
+      bottom: 1.5rem;
+      left: 1.5rem;
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--color-text-muted);
+    }
+
+    /* Floating plushie previews around video */
+    .floating-preview {
+      position: absolute;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: var(--color-surface);
+      border: 3px solid white;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .preview-1 { top: -20px; right: 10%; animation-delay: 0s; background: var(--color-razz); }
+    .preview-2 { bottom: 20%; right: -30px; animation-delay: 2s; background: var(--color-capy); }
+    .preview-3 { bottom: -10px; left: 15%; animation-delay: 4s; background: var(--color-melly); }
+
+    /* MARQUEE */
+    .marquee {
+      padding: 2rem 0;
+      border-top: 1px solid var(--color-border);
+      border-bottom: 1px solid var(--color-border);
+      background: var(--color-surface);
+      overflow: hidden;
+    }
+
+    .marquee-track {
+      display: flex;
+      gap: 4rem;
+      animation: scroll 30s linear infinite;
+      width: max-content;
+    }
+
+    @keyframes scroll {
+      to { transform: translateX(-50%); }
+    }
+
+    .marquee-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      white-space: nowrap;
+    }
+
+    .marquee-item.press {
+      color: var(--color-text);
+      font-size: 1rem;
+    }
+
+    .marquee-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--color-accent);
+      border-radius: 50%;
+    }
+
+    /* PROBLEM SECTION */
+    .problem {
+      padding: 8rem 0;
+      position: relative;
+    }
+
+    .problem-content {
+      max-width: 700px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--color-accent);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 1.5rem;
+    }
+
+    .problem h2 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 1.5rem;
+    }
+
+    .problem p {
+      font-size: 1.15rem;
+      color: var(--color-text-muted);
+      line-height: 1.8;
+    }
+
+    .problem p strong {
+      color: var(--color-text);
+      font-weight: 600;
+    }
+
+    /* HOW IT WORKS */
+    .how-it-works {
+      padding: 6rem 0 8rem;
+      background: var(--color-surface);
+      position: relative;
+    }
+
+    .how-it-works::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 100px;
+      background: linear-gradient(to bottom, var(--color-bg), var(--color-surface));
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 4rem;
+      position: relative;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+    }
+
+    .step-card {
+      text-align: center;
+      padding: 2rem 1.5rem;
+      background: var(--color-bg);
+      border-radius: 20px;
+      border: 1px solid var(--color-border);
+      position: relative;
+      transition: all 0.4s ease;
+    }
+
+    .step-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+    }
+
+    .step-number {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 28px;
+      height: 28px;
+      background: var(--color-accent);
+      color: white;
+      border-radius: 50%;
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .step-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .step-card p {
+      font-size: 0.95rem;
+      color: var(--color-text-muted);
+    }
+
+    .step-arrow {
+      position: absolute;
+      right: -1.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--color-border);
+      font-size: 1.5rem;
+    }
+
+    .step-card:last-child .step-arrow { display: none; }
+
+    /* MEET THE BERRIES */
+    .berries {
+      padding: 8rem 0;
+      position: relative;
+    }
+
+    .berries-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+
+    .berry-card {
+      background: var(--color-bg);
+      border-radius: 24px;
+      border: 2px solid var(--color-border);
+      overflow: hidden;
+      transition: all 0.4s ease;
+    }
+
+    .berry-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.1);
+    }
+
+    .berry-card.razz { border-color: var(--color-razz-accent); }
+    .berry-card.razz:hover { box-shadow: 0 30px 60px rgba(255, 107, 92, 0.15); }
+    .berry-card.capy { border-color: var(--color-capy-accent); }
+    .berry-card.capy:hover { box-shadow: 0 30px 60px rgba(244, 162, 97, 0.15); }
+    .berry-card.melly { border-color: var(--color-melly-accent); }
+    .berry-card.melly:hover { box-shadow: 0 30px 60px rgba(157, 141, 241, 0.15); }
+
+    .berry-image {
+      height: 250px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 6rem;
+    }
+
+    .berry-card.razz .berry-image { background: var(--color-razz); }
+    .berry-card.capy .berry-image { background: var(--color-capy); }
+    .berry-card.melly .berry-image { background: var(--color-melly); }
+
+    .berry-content {
+      padding: 1.5rem 2rem 2rem;
+    }
+
+    .berry-name {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 0.25rem;
+    }
+
+    .berry-card.razz .berry-name { color: var(--color-razz-accent); }
+    .berry-card.capy .berry-name { color: var(--color-capy-accent); }
+    .berry-card.melly .berry-name { color: var(--color-melly-accent); }
+
+    .berry-type {
+      font-size: 0.9rem;
+      color: var(--color-text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .berry-personality {
+      font-size: 1rem;
+      margin-bottom: 1.5rem;
+      line-height: 1.6;
+    }
+
+    .berry-price {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .berry-price span {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--color-text-muted);
+    }
+
+    .berries-cta {
+      text-align: center;
+      margin-top: 3rem;
+    }
+
+    /* FEATURES */
+    .features {
+      padding: 6rem 0 8rem;
+      background: var(--color-surface);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+
+    .feature-card {
+      background: var(--color-bg);
+      border-radius: 20px;
+      padding: 2.5rem;
+      border: 1px solid var(--color-border);
+      transition: all 0.4s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--color-accent);
+    }
+
+    .feature-icon {
+      width: 60px;
+      height: 60px;
+      background: var(--color-accent-soft);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .feature-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+
+    .feature-card p {
+      color: var(--color-text-muted);
+      font-size: 1rem;
+      line-height: 1.7;
+    }
+
+    /* SCIENCE */
+    .science {
+      padding: 8rem 0;
+      position: relative;
+    }
+
+    .science-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .science-content h2 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      font-weight: 800;
+      margin-bottom: 1.5rem;
+    }
+
+    .science-content p {
+      font-size: 1.1rem;
+      color: var(--color-text-muted);
+      margin-bottom: 1.5rem;
+      line-height: 1.8;
+    }
+
+    .science-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .science-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.25rem;
+      background: var(--color-surface);
+      border-radius: 100px;
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .science-visual {
+      position: relative;
+    }
+
+    .science-image {
+      width: 100%;
+      aspect-ratio: 1;
+      background: var(--color-surface);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5rem;
+    }
+
+    .oxford-badge {
+      position: absolute;
+      bottom: -20px;
+      right: -20px;
+      padding: 1rem 1.5rem;
+      background: var(--color-accent);
+      color: white;
+      border-radius: 12px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.85rem;
+      box-shadow: 0 10px 30px rgba(255, 107, 92, 0.3);
+    }
+
+    /* TESTIMONIALS */
+    .testimonials {
+      padding: 6rem 0 8rem;
+      background: var(--color-surface);
+    }
+
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+
+    .testimonial-card {
+      background: var(--color-bg);
+      border-radius: 20px;
+      padding: 2rem;
+      border: 1px solid var(--color-border);
+    }
+
+    .testimonial-text {
+      font-size: 1.05rem;
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+    }
+
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .author-avatar {
+      width: 48px;
+      height: 48px;
+      background: var(--color-accent-soft);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .author-info {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .author-info span {
+      display: block;
+      font-weight: 400;
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+    }
+
+    /* MINI FAQ */
+    .mini-faq {
+      padding: 8rem 0;
+    }
+
+    .faq-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+
+    .faq-item {
+      background: var(--color-surface);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--color-border);
+    }
+
+    .faq-question {
+      padding: 1.5rem;
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.3s ease;
+    }
+
+    .faq-question:hover {
+      background: var(--color-bg);
+    }
+
+    .faq-icon {
+      font-size: 1.5rem;
+      color: var(--color-accent);
+      transition: transform 0.3s ease;
+    }
+
+    .faq-item.open .faq-icon {
+      transform: rotate(45deg);
+    }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease;
+    }
+
+    .faq-item.open .faq-answer {
+      max-height: 300px;
+    }
+
+    .faq-answer p {
+      padding: 0 1.5rem 1.5rem;
+      color: var(--color-text-muted);
+      font-size: 1rem;
+      line-height: 1.7;
+    }
+
+    .faq-cta {
+      text-align: center;
+      margin-top: 2rem;
+    }
+
+    /* EMAIL SIGNUP */
+    .email-signup {
+      padding: 6rem 0 8rem;
+      background: var(--color-accent);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .email-signup::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+    }
+
+    .signup-content {
+      max-width: 600px;
+      margin: 0 auto;
+      text-align: center;
+      position: relative;
+    }
+
+    .signup-content h2 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      font-weight: 800;
+      color: white;
+      margin-bottom: 1rem;
+    }
+
+    .signup-content p {
+      font-size: 1.1rem;
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 2rem;
+    }
+
+    .signup-form {
+      display: flex;
+      gap: 1rem;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .signup-form input {
+      flex: 1;
+      padding: 1rem 1.5rem;
+      border: none;
+      border-radius: 100px;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      background: white;
+    }
+
+    .signup-form input:focus {
+      outline: 3px solid rgba(255, 255, 255, 0.5);
+    }
+
+    .signup-form button {
+      padding: 1rem 2rem;
+      background: var(--color-text);
+      color: white;
+      border: none;
+      border-radius: 100px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .signup-form button:hover {
+      transform: scale(1.05);
+    }
+
+    /* FOOTER */
+    footer {
+      padding: 4rem 0 2rem;
+      background: var(--color-text);
+      color: var(--color-bg);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 3rem;
+      margin-bottom: 3rem;
+    }
+
+    .footer-brand .logo {
+      color: white;
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .footer-brand p {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+
+    .footer-col h4 {
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .footer-col a {
+      display: block;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 0.95rem;
+      padding: 0.35rem 0;
+      transition: color 0.3s ease;
+    }
+
+    .footer-col a:hover { color: white; }
+
+    .footer-bottom {
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .footer-social {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .footer-social a {
+      width: 40px;
+      height: 40px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+
+    .footer-social a:hover {
+      background: var(--color-accent);
+    }
+
+    /* MOBILE */
+    @media (max-width: 900px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+        text-align: center;
+      }
+
+      .hero-subtitle { margin: 0 auto 2rem; }
+      .hero-buttons { justify-content: center; }
+
+      .steps-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .step-arrow { display: none; }
+
+      .berries-grid,
+      .features-grid,
+      .testimonials-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .science-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+
+      .science-visual { order: -1; }
+
+      .faq-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .nav-links a:not(.btn) { display: none; }
+
+      .floating-preview { display: none; }
+
+      .signup-form {
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .steps-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="gradient-mesh"></div>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <nav>
+    <div class="container nav-inner">
+      <a href="index.html" class="logo">berry</a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="shop.html">Shop</a>
+        <a href="faq.html">FAQ</a>
+        <a href="shop.html" class="btn btn-primary">Pre-order</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-content reveal">
+          <div class="hero-tag">✨ Now accepting pre-orders</div>
+          <h1 class="hero-title">Finally, someone who <span>actually listens.</span></h1>
+          <p class="hero-subtitle">Berry is an AI-powered plushie that hears you, understands you, and helps you grow. No judgment. No awkward silences. Just real talk.</p>
+          <div class="hero-buttons">
+            <a href="shop.html" class="btn btn-primary btn-large">Meet the Berries</a>
+            <a href="#how" class="btn btn-secondary btn-large">How it works</a>
+          </div>
+        </div>
+        <div class="hero-visual reveal">
+          <div class="video-placeholder">
+            <div class="video-shimmer"></div>
+            <div class="video-play"></div>
+            <span class="video-label">See Berry in action</span>
+          </div>
+          <div class="floating-preview preview-1">🦦</div>
+          <div class="floating-preview preview-2">🦫</div>
+          <div class="floating-preview preview-3">🐱</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee">
+    <div class="marquee-track">
+      <span class="marquee-item press">TechCrunch</span>
+      <span class="marquee-dot"></span>
+      <span class="marquee-item">your 3am thoughts have a listener now</span>
+      <span class="marquee-dot"></span>
+      <span class="marquee-item press">Wired</span>
+      <span class="marquee-dot"></span>
+      <span class="marquee-item">built with actual therapists</span>
+      <span class="marquee-dot"></span>
+      <span class="marquee-item press">The Verge</span>
+      <span class="marquee-dot"></span>
+      <span class="marquee-item">accountability that doesn't suck</span>
+      <span class="marquee-dot"></span>
+      <span class="marquee-item press">Teen Vogue</span>
+      <span class="marquee-dot"></span>
+      <span class="marquee-item">privacy-first. always encrypted.</span>
+      <span class="marquee-dot"></span>
+      <!-- Duplicate for seamless loop -->
+      <span class="marquee-item press">TechCrunch</span>
+      <span class="marquee-dot"></span>
+      <span class="marquee-item">your 3am thoughts have a listener now</span>
+      <span class="marquee-dot"></span>
+      <span class="marquee-item press">Wired</span>
+      <span class="marquee-dot"></span>
+      <span class="marquee-item">built with actual therapists</span>
+      <span class="marquee-dot"></span>
+      <span class="marquee-item press">The Verge</span>
+      <span class="marquee-dot"></span>
+      <span class="marquee-item">accountability that doesn't suck</span>
+      <span class="marquee-dot"></span>
+      <span class="marquee-item press">Teen Vogue</span>
+      <span class="marquee-dot"></span>
+      <span class="marquee-item">privacy-first. always encrypted.</span>
+      <span class="marquee-dot"></span>
+    </div>
+  </div>
+
+  <section class="problem">
+    <div class="container">
+      <div class="problem-content reveal">
+        <span class="section-tag">💭 The thing is...</span>
+        <h2>Being a teen is a lot. And sometimes you just need to talk it out.</h2>
+        <p>Not to a parent who'll spiral. Not to a friend who'll screenshot. Not to a void that never responds. <strong>You need someone who listens, gets it, and actually helps you figure things out.</strong> That's Berry.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="how-it-works" id="how">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">🔮 How it works</span>
+        <h2 class="section-title">Talk. Process. Grow.</h2>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card reveal">
+          <span class="step-number">1</span>
+          <div class="step-icon">💬</div>
+          <h3>Press & Talk</h3>
+          <p>Push the button on Berry's chest and say what's on your mind. No filter needed.</p>
+          <span class="step-arrow">→</span>
+        </div>
+        <div class="step-card reveal">
+          <span class="step-number">2</span>
+          <div class="step-icon">🎧</div>
+          <h3>Berry Listens</h3>
+          <p>Real-time emotion detection knows how you're feeling. Berry responds with empathy, not scripts.</p>
+          <span class="step-arrow">→</span>
+        </div>
+        <div class="step-card reveal">
+          <span class="step-number">3</span>
+          <div class="step-icon">📱</div>
+          <h3>Action Items</h3>
+          <p>After each chat, get personalized next steps sent to your phone. Small wins you can actually do.</p>
+          <span class="step-arrow">→</span>
+        </div>
+        <div class="step-card reveal">
+          <span class="step-number">4</span>
+          <div class="step-icon">✨</div>
+          <h3>Follow Through</h3>
+          <p>Berry follows up until you complete them. Accountability that's encouraging, not annoying.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="berries">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">🧸 Meet the Berries</span>
+        <h2 class="section-title">Three personalities. One purpose.</h2>
+      </div>
+      <div class="berries-grid">
+        <div class="berry-card razz reveal">
+          <div class="berry-image">🦦</div>
+          <div class="berry-content">
+            <h3 class="berry-name">Razz</h3>
+            <p class="berry-type">Sea Otter</p>
+            <p class="berry-personality">Nurturing and warm with an excited voice. Razz is your biggest cheerleader — always sees the bright side and lifts you up when you're down.</p>
+            <p class="berry-price">$150 <span>+ $15/mo</span></p>
+          </div>
+        </div>
+        <div class="berry-card capy reveal">
+          <div class="berry-image">🦫</div>
+          <div class="berry-content">
+            <h3 class="berry-name">Capy</h3>
+            <p class="berry-type">Capybara (weighted)</p>
+            <p class="berry-personality">Sassy and real with a funny voice. Capy calls you out (lovingly), keeps it honest, and makes you laugh when you need it most.</p>
+            <p class="berry-price">$175 <span>+ $20/mo</span></p>
+          </div>
+        </div>
+        <div class="berry-card melly reveal">
+          <div class="berry-image">🐱</div>
+          <div class="berry-content">
+            <h3 class="berry-name">Melly</h3>
+            <p class="berry-type">Cat, Sloane's Version</p>
+            <p class="berry-personality">Energetic and confidence-focused. Melly uses Sloane Alex's real voice and specializes in building self-confidence and owning your power.</p>
+            <p class="berry-price">$200 <span>+ $25/mo</span></p>
+          </div>
+        </div>
+      </div>
+      <div class="berries-cta">
+        <a href="shop.html" class="btn btn-primary btn-large">Shop all Berries →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">⚡ The magic inside</span>
+        <h2 class="section-title">Not your average plushie.</h2>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card reveal">
+          <div class="feature-icon">💗</div>
+          <h3>Knows how you're feeling</h3>
+          <p>Real-time emotion detection (powered by Hume AI) picks up on your vibe and adjusts responses to match where you're at.</p>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon">🧠</div>
+          <h3>Remembers everything</h3>
+          <p>Berry remembers every conversation. Bring up something from weeks ago — Berry knows exactly what you're talking about.</p>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon">✅</div>
+          <h3>Actually holds you accountable</h3>
+          <p>After every chat, you get action items on your phone. Berry follows up (gently) until you complete them.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="science">
+    <div class="container">
+      <div class="science-grid">
+        <div class="science-content reveal">
+          <span class="section-tag">🔬 Backed by science</span>
+          <h2>Built with the people who actually know this stuff.</h2>
+          <p>Berry isn't just cute — it's developed alongside licensed therapists, psychologists, and coaches who specialize in teen mental health and personal growth.</p>
+          <p>We're also running a longitudinal study with Oxford University to measure real outcomes: social connection, self-awareness, and stress management.</p>
+          <div class="science-badges">
+            <span class="science-badge">👩‍⚕️ Therapist-designed</span>
+            <span class="science-badge">🎓 Oxford study in progress</span>
+            <span class="science-badge">🔒 Privacy-first</span>
+          </div>
+        </div>
+        <div class="science-visual reveal">
+          <div class="science-image">🔬</div>
+          <span class="oxford-badge">📊 Oxford Longitudinal Study</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="testimonials">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">💬 Real talk</span>
+        <h2 class="section-title">What beta testers are saying</h2>
+      </div>
+      <div class="testimonials-grid">
+        <div class="testimonial-card reveal">
+          <p class="testimonial-text">"I used to write in my notes app at 2am and never look at it again. Now I actually talk through stuff with Razz and wake up with a plan. It's lowkey life-changing."</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">🌙</div>
+            <div class="author-info">
+              Mia, 16
+              <span>Los Angeles</span>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card reveal">
+          <p class="testimonial-text">"Capy literally roasted me for making the same excuse three times but in the nicest way possible?? And then I actually did the thing. Wild."</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">⚡</div>
+            <div class="author-info">
+              Jordan, 15
+              <span>Austin</span>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card reveal">
+          <p class="testimonial-text">"I don't have to explain context every time because Berry remembers. It's like talking to a friend who actually pays attention."</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">✨</div>
+            <div class="author-info">
+              Sam, 17
+              <span>Brooklyn</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mini-faq">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">❓ Questions</span>
+        <h2 class="section-title">The stuff you're wondering</h2>
+      </div>
+      <div class="faq-grid">
+        <div class="faq-item">
+          <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+            Is my data private?
+            <span class="faq-icon">+</span>
+          </div>
+          <div class="faq-answer">
+            <p>100%. All conversations are encrypted end-to-end. We can't read them. Your parents can't read them. Nobody can read them except you. Privacy isn't a feature — it's foundational.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+            Is Berry a replacement for therapy?
+            <span class="faq-icon">+</span>
+          </div>
+          <div class="faq-answer">
+            <p>Nope, and we don't pretend to be. Berry is a listener, an accountability partner, and a growth tool. If you're dealing with serious stuff, please talk to a real human — a therapist, counselor, or trusted adult.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+            What's the monthly subscription for?
+            <span class="faq-icon">+</span>
+          </div>
+          <div class="faq-answer">
+            <p>The subscription covers the AI, voice processing, the companion app, and continuous improvements. Think of it as Berry's brain — always learning, always getting better at understanding you.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+            When will pre-orders ship?
+            <span class="faq-icon">+</span>
+          </div>
+          <div class="faq-answer">
+            <p>We're targeting Spring 2026 for first shipments. Pre-order now to lock in early-adopter pricing and be first in line when Berry is ready.</p>
+          </div>
+        </div>
+      </div>
+      <div class="faq-cta">
+        <a href="faq.html" class="btn btn-secondary">See all FAQs →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="email-signup">
+    <div class="container">
+      <div class="signup-content reveal">
+        <h2>Stay in the loop.</h2>
+        <p>Get updates on launch dates, new Berries, and behind-the-scenes stuff. No spam, ever.</p>
+        <form class="signup-form">
+          <input type="email" placeholder="your@email.com" required>
+          <button type="submit">Join waitlist</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <span class="logo">berry</span>
+          <p>AI-powered plushies that listen, understand, and help you grow. Built with therapists. Loved by teens.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Shop</h4>
+          <a href="shop.html">All Berries</a>
+          <a href="shop.html">Razz</a>
+          <a href="shop.html">Capy</a>
+          <a href="shop.html">Melly</a>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <a href="about.html">About</a>
+          <a href="about.html">Science</a>
+          <a href="#">Careers</a>
+          <a href="#">Press</a>
+        </div>
+        <div class="footer-col">
+          <h4>Support</h4>
+          <a href="faq.html">FAQ</a>
+          <a href="#">Contact</a>
+          <a href="#">Privacy</a>
+          <a href="#">Terms</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Berry. All rights reserved.</span>
+        <div class="footer-social">
+          <a href="#">📸</a>
+          <a href="#">🎵</a>
+          <a href="#">🐦</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Hero animations
+    gsap.from('.hero-content', {
+      x: -50,
+      opacity: 0,
+      duration: 1.2,
+      ease: 'power2.out',
+      delay: 0.3
+    });
+
+    gsap.from('.hero-visual', {
+      x: 50,
+      opacity: 0,
+      duration: 1.2,
+      ease: 'power2.out',
+      delay: 0.5
+    });
+
+    // Reveal animations
+    gsap.utils.toArray('.reveal').forEach(el => {
+      gsap.from(el, {
+        y: 50,
+        opacity: 0,
+        duration: 1,
+        ease: 'power2.out',
+        immediateRender: false,
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 85%'
+        }
+      });
+    });
+
+    // Step cards stagger
+    gsap.from('.step-card', {
+      y: 60,
+      opacity: 0,
+      duration: 0.8,
+      stagger: 0.15,
+      ease: 'power2.out',
+      immediateRender: false,
+      scrollTrigger: {
+        trigger: '.steps-grid',
+        start: 'top 80%'
+      }
+    });
+
+    // Berry cards stagger
+    gsap.from('.berry-card', {
+      y: 60,
+      opacity: 0,
+      duration: 0.8,
+      stagger: 0.2,
+      ease: 'power2.out',
+      immediateRender: false,
+      scrollTrigger: {
+        trigger: '.berries-grid',
+        start: 'top 80%'
+      }
+    });
+
+    // Feature cards stagger
+    gsap.from('.feature-card', {
+      y: 60,
+      opacity: 0,
+      duration: 0.8,
+      stagger: 0.15,
+      ease: 'power2.out',
+      immediateRender: false,
+      scrollTrigger: {
+        trigger: '.features-grid',
+        start: 'top 80%'
+      }
+    });
+
+    // Science section
+    gsap.from('.science-content', {
+      x: -60,
+      opacity: 0,
+      duration: 1,
+      ease: 'power2.out',
+      immediateRender: false,
+      scrollTrigger: {
+        trigger: '.science',
+        start: 'top 70%'
+      }
+    });
+
+    gsap.from('.science-visual', {
+      x: 60,
+      opacity: 0,
+      duration: 1,
+      ease: 'power2.out',
+      immediateRender: false,
+      scrollTrigger: {
+        trigger: '.science',
+        start: 'top 70%'
+      }
+    });
+
+    // Testimonial cards stagger
+    gsap.from('.testimonial-card', {
+      y: 50,
+      opacity: 0,
+      duration: 0.8,
+      stagger: 0.15,
+      ease: 'power2.out',
+      immediateRender: false,
+      scrollTrigger: {
+        trigger: '.testimonials-grid',
+        start: 'top 80%'
+      }
+    });
+
+    // FAQ items
+    gsap.from('.faq-item', {
+      y: 40,
+      opacity: 0,
+      duration: 0.6,
+      stagger: 0.1,
+      ease: 'power2.out',
+      immediateRender: false,
+      scrollTrigger: {
+        trigger: '.faq-grid',
+        start: 'top 80%'
+      }
+    });
+
+    // Email signup
+    gsap.from('.signup-content', {
+      y: 50,
+      opacity: 0,
+      duration: 1,
+      ease: 'power2.out',
+      immediateRender: false,
+      scrollTrigger: {
+        trigger: '.email-signup',
+        start: 'top 80%'
+      }
+    });
+
+    // Floating previews
+    gsap.to('.preview-1', { y: -15, duration: 3, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+    gsap.to('.preview-2', { y: -20, duration: 4, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 1 });
+    gsap.to('.preview-3', { y: -12, duration: 3.5, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 2 });
+  </script>
+</body>
+</html>

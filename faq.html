@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAQ — Berry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    :root {
+      --color-bg: #fefcf9;
+      --color-surface: #f8f4f0;
+      --color-border: #e8e2dc;
+      --color-text: #1a1715;
+      --color-text-muted: #6b6460;
+      --color-accent: #ff6b5c;
+      --color-accent-soft: #fff0ee;
+      --font-display: 'Outfit', sans-serif;
+      --font-body: 'Nunito', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+    
+    body {
+      font-family: var(--font-body);
+      background: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.7;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 clamp(1.5rem, 5vw, 3rem);
+    }
+
+    .container-wide {
+      max-width: 1200px;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      padding: 1rem 0;
+      background: rgba(254, 252, 249, 0.9);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 clamp(1.5rem, 5vw, 3rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--color-accent);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+    }
+
+    .nav-links a {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--color-text);
+      transition: color 0.3s ease;
+    }
+
+    .nav-links a:hover, .nav-links a.active { color: var(--color-accent); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.9rem 1.8rem;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 700;
+      border-radius: 100px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.4s ease;
+    }
+
+    .btn-primary {
+      background: var(--color-accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(255, 107, 92, 0.3);
+    }
+
+    /* PAGE HERO */
+    .page-hero {
+      padding: 10rem 0 4rem;
+      text-align: center;
+    }
+
+    .page-hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 800;
+      margin-bottom: 1rem;
+    }
+
+    .page-hero p {
+      font-size: 1.2rem;
+      color: var(--color-text-muted);
+    }
+
+    /* FAQ SECTIONS */
+    .faq-sections {
+      padding: 2rem 0 6rem;
+    }
+
+    .faq-section {
+      margin-bottom: 3rem;
+    }
+
+    .faq-section-title {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .faq-item {
+      background: var(--color-surface);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--color-border);
+      transition: all 0.3s ease;
+    }
+
+    .faq-item:hover {
+      border-color: var(--color-accent);
+    }
+
+    .faq-question {
+      padding: 1.5rem;
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.3s ease;
+    }
+
+    .faq-question:hover {
+      background: var(--color-bg);
+    }
+
+    .faq-icon {
+      font-size: 1.5rem;
+      color: var(--color-accent);
+      transition: transform 0.3s ease;
+      flex-shrink: 0;
+      margin-left: 1rem;
+    }
+
+    .faq-item.open .faq-icon {
+      transform: rotate(45deg);
+    }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease;
+    }
+
+    .faq-item.open .faq-answer {
+      max-height: 500px;
+    }
+
+    .faq-answer-inner {
+      padding: 0 1.5rem 1.5rem;
+      color: var(--color-text-muted);
+      font-size: 1rem;
+      line-height: 1.8;
+    }
+
+    .faq-answer-inner a {
+      color: var(--color-accent);
+      text-decoration: underline;
+    }
+
+    /* CONTACT CTA */
+    .contact-cta {
+      padding: 4rem 0 6rem;
+      text-align: center;
+    }
+
+    .contact-card {
+      background: var(--color-accent-soft);
+      border-radius: 24px;
+      padding: 3rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .contact-card h2 {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+    }
+
+    .contact-card p {
+      font-size: 1.1rem;
+      color: var(--color-text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .contact-card a {
+      color: var(--color-accent);
+      font-weight: 600;
+    }
+
+    /* FOOTER */
+    footer {
+      padding: 3rem 0;
+      background: var(--color-text);
+      color: var(--color-bg);
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 clamp(1.5rem, 5vw, 3rem);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: white;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .footer-links a {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 0.9rem;
+      transition: color 0.3s ease;
+    }
+
+    .footer-links a:hover { color: white; }
+
+    /* MOBILE */
+    @media (max-width: 900px) {
+      .nav-links a:not(.btn) { display: none; }
+      .footer-inner { flex-direction: column; gap: 1.5rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-inner">
+      <a href="index.html" class="logo">berry</a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="shop.html">Shop</a>
+        <a href="faq.html" class="active">FAQ</a>
+        <a href="shop.html" class="btn btn-primary">Pre-order</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>Questions? We got you.</h1>
+      <p>Everything you want to know about Berry.</p>
+    </div>
+  </section>
+
+  <section class="faq-sections">
+    <div class="container">
+
+      <div class="faq-section">
+        <h2 class="faq-section-title">🧸 About Berry</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+              What exactly is Berry?
+              <span class="faq-icon">+</span>
+            </div>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                Berry is an AI-powered plushie that listens to you, understands how you're feeling, and helps you process your thoughts. You press a button on its chest, talk about whatever's on your mind, and Berry responds with empathy and personalized advice. After each conversation, it sends action items to your phone and follows up until you complete them. Think of it as a listener + accountability partner in plushie form.
+              </div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+              How does Berry know how I'm feeling?
+              <span class="faq-icon">+</span>
+            </div>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                Berry uses Hume AI's emotion detection technology to analyze your voice in real-time. It picks up on subtle cues in your tone, pace, and inflection to understand your emotional state — whether you're stressed, excited, frustrated, or just thinking out loud. This helps Berry respond appropriately rather than giving generic advice.
+              </div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+              Does Berry remember our conversations?
+              <span class="faq-icon">+</span>
+            </div>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                Yes! Berry remembers every conversation you've had. You can reference something from weeks ago, and Berry will know exactly what you're talking about. This continuity makes Berry feel like a real ongoing relationship rather than starting fresh every time.
+              </div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+              Is Berry a replacement for therapy?
+              <span class="faq-icon">+</span>
+            </div>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                No, and we don't pretend to be. Berry is a listener, an accountability partner, and a tool for processing everyday thoughts and goals. It's not a substitute for professional mental health support. If you're dealing with serious issues, please talk to a therapist, counselor, or trusted adult. Berry is designed to complement — not replace — human connection and professional care.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-section">
+        <h2 class="faq-section-title">🔒 Privacy & Safety</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+              Is my data private?
+              <span class="faq-icon">+</span>
+            </div>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                100%. All conversations are encrypted end-to-end. We can't read them. Your parents can't read them. Nobody can access your conversations except you. Privacy isn't a feature we added — it's foundational to how Berry works. We built this for teens, and we take that responsibility seriously.
+              </div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+              Can my parents see what I talk about?
+              <span class="faq-icon">+</span>
+            </div>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                No. Your conversations are completely private. Parents don't have access to your conversation history, transcripts, or any content from your chats with Berry. We believe privacy is essential for Berry to work — you need to feel safe talking openly. That said, we strongly encourage open communication with parents about using Berry in general.
+              </div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+              What happens if I mention something serious?
+              <span class="faq-icon">+</span>
+            </div>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                Berry is designed to recognize when conversations touch on serious topics like self-harm, crisis situations, or abuse. In these cases, Berry will always encourage you to talk to a trusted adult, provide crisis hotline information, and guide you toward professional support. Berry will never try to handle crisis situations alone — your safety comes first.
+              </div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+              Who built the conversation frameworks?
+              <span class="faq-icon">+</span>
+            </div>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                Berry's responses are built in collaboration with licensed therapists, child psychologists, and coaches who specialize in adolescent mental health. Every conversation framework is reviewed by our clinical advisory board. We're also running an ongoing study with Oxford University to measure real-world outcomes and continuously improve.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-section">
+        <h2 class="faq-section-title">📦 Ordering & Shipping</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+              When will pre-orders ship?
+              <span class="faq-icon">+</span>
+            </div>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                We're targeting Spring 2026 for the first wave of shipments. Pre-order now to lock in early-adopter pricing and be first in line. We'll send regular updates on production progress and email you tracking as soon as your Berry is on the way.
+              </div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+              Can I return Berry if it's not for me?
+              <span class="faq-icon">+</span>
+            </div>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                Yes! We offer a 30-day return policy. If Berry isn't the right fit, send it back within 30 days for a full refund. We'll even cover return shipping. No questions asked.
+              </div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+              Do you ship internationally?
+              <span class="faq-icon">+</span>
+            </div>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                Yes! We ship to most countries. Shipping within the US is free. International shipping rates are calculated at checkout based on your location. Note: some features may vary by region based on local regulations.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-section">
+        <h2 class="faq-section-title">📱 The App</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+              What does the companion app do?
+              <span class="faq-icon">+</span>
+            </div>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                The Berry app is where your action items live. After each conversation, Berry sends personalized next steps to the app — small, doable things you can actually accomplish. The app tracks your progress, shows your growth areas (social connection, self-awareness, stress management), and lets you review past conversations. It also handles onboarding, Berry settings, and Bluetooth pairing.
+              </div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+              Is the app available on iOS and Android?
+              <span class="faq-icon">+</span>
+            </div>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                Yes! The Berry app is available for both iOS (iPhone/iPad) and Android devices. You'll download it from the App Store or Google Play when setting up your Berry.
+              </div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+              How does Berry connect to my phone?
+              <span class="faq-icon">+</span>
+            </div>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                Berry connects to the app via Bluetooth Low Energy (BLE). Setup takes about 5 minutes — just open the app, press Berry's button, and follow the on-screen instructions. Berry needs to be within Bluetooth range (~30 feet) of your phone for real-time features, but it can also work offline and sync later.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-section">
+        <h2 class="faq-section-title">💳 Subscription</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+              What's the monthly subscription for?
+              <span class="faq-icon">+</span>
+            </div>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                The subscription covers Berry's AI brain — the voice processing, emotion detection, conversation memory, and the companion app. It also covers ongoing improvements: new features, better responses, and continuous learning based on research. Think of the plushie as the body and the subscription as the mind that makes it all work.
+              </div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+              Can I cancel anytime?
+              <span class="faq-icon">+</span>
+            </div>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                Yes! You can cancel your subscription at any time through the app. No long-term contracts, no cancellation fees. If you cancel, you'll have access until the end of your current billing period. Without an active subscription, Berry will still work as a regular plushie but won't have AI features.
+              </div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+              Why are subscriptions different prices for each Berry?
+              <span class="faq-icon">+</span>
+            </div>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">
+                Each Berry has different voice technology and personality complexity. Melly uses Sloane Alex's real voice (licensed), which costs more to operate. Capy has additional weighted features and a more complex personality framework. Razz is our most accessible option while still having all the core AI features.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="contact-cta">
+    <div class="container">
+      <div class="contact-card">
+        <h2>Still have questions?</h2>
+        <p>We're here to help. Reach out and we'll get back to you within 24 hours.</p>
+        <a href="mailto:hello@berry.ai" class="btn btn-primary">Contact Us →</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-logo">berry</span>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="shop.html">Shop</a>
+        <a href="faq.html">FAQ</a>
+        <a href="#">Privacy</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
